@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Talaba obyektivkasi</title>
+<meta name="claude:search" content="Talabalar uchun obyektivka (ma’lumotnoma) yaratuvchi sahifa. Telefonda shakl to‘ldiriladi, rasm yuklanadi va tayyor Word fayl yuklab olinadi.">
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--tx:#172033;--mu:#5c667a;--bd:#cbd2e0;--ac:#1d4ed8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f131c;--card:#1a202d;--tx:#e8ecf5;--mu:#9aa5ba;--bd:#343e52;--ac:#4f7df3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f131c;--card:#1a202d;--tx:#e8ecf5;--mu:#9aa5ba;--bd:#343e52;--ac:#4f7df3;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:14px}h1{font-size:22px;margin:6px 0}
+section,.rel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:12px 0}
+h2{font-size:17px;margin:0 0 4px}label{display:block;margin-top:10px;font-size:14px;color:var(--mu)}
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-top:3px}
+button{font:inherit;border:1px solid var(--ac);border-radius:10px;padding:12px;width:100%;margin-top:10px;background:none;color:var(--tx)}
+#go{background:var(--ac);color:#fff;font-weight:600}#msg{min-height:22px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Talaba obyektivkasi</h1>
+<div>Maydonlarni to‘ldiring va Word faylni yuklab oling. Qisqartirish ishlatmang.</div>
+<div id="f"></div>
+<section><h2>Yaqin qarindoshlar</h2><div id="rels"></div><button id="add">+ Qarindosh qo‘shish</button></section>
+<button id="go">Word faylni yuklab olish</button>
+<p id="msg" role="status"></p>
+<button id="clr">Ma’lumotlarni tozalash</button>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+const $=id=>document.getElementById(id),KEY='obyektivka';
+const G=[
+['Shaxsiy ma’lumotlar',[['fio','F.I.Sh. (pasport bo‘yicha) *'],['photo','3x4 rasm (oq fonda, rasmiy kiyimda)','file'],['bdate','Tug‘ilgan sanasi *','','25.10.2009'],['bplace','Tug‘ilgan joyi *','','Toshkent viloyati, Qibray tumani'],['nat','Millati','','','o‘zbek'],['party','Partiyaviyligi','','','yo‘q']]],
+['O‘qish',[['uni','Universitet','','','Osiyo xalqaro universiteti'],['fac','Fakultet nomi *'],['group','Guruh *'],['from','Talabalikka qabul sanasi','','','2026 yil 7 sentabrdan']]],
+['Ma’lumoti va mukofotlari',[['edu','Ma’lumoti','','','o‘rta'],['grad','Tamomlagan *','','2026 y. Toshkent shahar 128-maktab'],['spec','Mutaxassisligi','','','yo‘q'],['deg','Ilmiy darajasi','','','yo‘q'],['title','Ilmiy unvoni','','','yo‘q'],['lang','Qaysi chet tillarini mukammal biladi','','rus, ingliz tillari','yo‘q'],['mil','Harbiy (maxsus) unvoni','','','yo‘q'],['aw1','Davlat mukofotlari va premiyalari','area','','yo‘q'],['aw2','Idoraviy mukofotlar','area','','yo‘q'],['dep','Deputatlik yoki saylanadigan organlarga a’zolik','area','','yo‘q']]],
+['Mehnat faoliyati',[['work','Har bir davrni yangi qatorga yozing (hozirgi o‘qish avtomatik qo‘shiladi)','area','2016-2026 yy. - Toshkent shahridagi 128-maktab o‘quvchisi']]],
+['Aloqa raqamlari',[['t1','Talaba *','tel','+998-00-000-00-00'],['t2','Otasi yoki boshqa qarindoshi *','tel','+998-00-000-00-00'],['t3','Onasi yoki boshqa qarindoshi *','tel','+998-00-000-00-00']]]];
+let photo='',rels=[];
+const el=(t,p,x)=>{const e=document.createElement(t);if(x)e.textContent=x;p.append(e);return e};
+function save(){const d={photo,rels,v:{}};G.forEach(g=>g[1].forEach(([k,,t])=>{if(t!=='file')d.v[k]=$(k).value}));try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+G.forEach(([h,fs])=>{const s=el('section',$('f'));el('h2',s,h);fs.forEach(([k,l,t,ph,def])=>{const lb=el('label',s,l),i=el(t==='area'?'textarea':'input',lb);i.id=k;
+if(t==='file'){i.type='file';i.accept='image/*';i.onchange=()=>pick(i.files[0])}else{if(t==='tel')i.type='tel';i.placeholder=ph||'';i.value=(old.v&&old.v[k])??def??'';i.oninput=save}});
+if(h.startsWith('Shaxsiy')){const n=el('div',s);n.id='pn'}});
+photo=old.photo||'';if(photo)$('pn').textContent='✓ Rasm saqlangan';
+function pick(file){if(!file)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=354;c.height=472;const w=Math.min(im.width,im.height*.75),h=w/.75;c.getContext('2d').drawImage(im,(im.width-w)/2,(im.height-h)/2,w,h,0,0,354,472);photo=c.toDataURL('image/jpeg',.9);$('pn').textContent='✓ Rasm qo‘shildi';save();URL.revokeObjectURL(im.src)};im.onerror=()=>$('pn').textContent='Rasmni o‘qib bo‘lmadi. JPG yoki PNG tanlang.';im.src=URL.createObjectURL(file)}
+const RF=[['name','Familiyasi, ismi, otasining ismi'],['born','Tug‘ilgan yili va joyi (masalan: 1983 yil, Qibray tumani)'],['job','Ish joyi va lavozimi (vafot etgan bo‘lsa: yili va lavozimi)'],['home','Turar joyi (vafot etgan bo‘lsa, bo‘sh qoldiring)']];
+function draw(){$('rels').textContent='';rels.forEach((r,n)=>{const b=el('div',$('rels'));b.className='rel';const s=el('select',el('label',b,'Qarindoshligi'));['Otasi','Onasi','Akasi','Ukasi','Opasi','Singlisi','Turmush o‘rtog‘i','O‘g‘li','Qizi'].forEach(o=>el('option',s,o));s.value=r.kin;s.onchange=()=>{r.kin=s.value;save()};
+RF.forEach(([k,l])=>{const i=el('input',el('label',b,l));i.value=r[k]||'';i.oninput=()=>{r[k]=i.value;save()}});
+el('button',b,'O‘chirish').onclick=()=>{rels.splice(n,1);draw();save()}})}
+rels=old.rels||[{kin:'Otasi'},{kin:'Onasi'}];draw();
+$('add').onclick=()=>{rels.push({kin:'Akasi'});draw();save()};
+let armed=false;$('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='Haqiqatan o‘chirilsinmi? Yana bosing';return}try{localStorage.removeItem(KEY)}catch(e){}G.forEach(g=>g[1].forEach(([k,,,,def])=>$(k).value=$(k).type==='file'?'':def||''));photo='';$('pn').textContent='';rels=[{kin:'Otasi'},{kin:'Onasi'}];draw();armed=false;$('clr').textContent='Ma’lumotlarni tozalash'};
+
+function build(v){const D=docx,W=10205;
+const P=(t,o={})=>new D.Paragraph({alignment:o.al,spacing:{after:o.after||0,before:o.before||0},pageBreakBefore:o.br,children:String(t).split('\n').map((x,i)=>new D.TextRun({text:x,bold:o.b,size:o.size,break:i?1:0}))});
+const none={style:'none',size:0,color:'auto'},nb={top:none,bottom:none,left:none,right:none};
+const table=(cols,rows,plain)=>new D.Table({width:{size:W,type:'dxa'},columnWidths:cols,borders:plain?{...nb,insideHorizontal:none,insideVertical:none}:undefined,rows});
+const cell=(t,w,o={})=>new D.TableCell({width:{size:w,type:'dxa'},columnSpan:o.span,borders:o.plain?nb:undefined,margins:{left:o.plain?0:80,right:80},children:[P(t,o)]});
+const pair=(a,b,c,d)=>table([5100,5105],[[a,c,true],[b,d,false]].map(([x,y,bold])=>new D.TableRow({children:[cell(x,5100,{plain:1,b:bold}),cell(y,5105,{plain:1,b:bold})]})),true);
+const one=(l,x)=>[P(l,{b:true,before:160}),P(x||'yo‘q')];
+const gap=()=>P('',{size:12});
+const study=`${v.uni} “${v.fac}” fakulteti “${v.group}”-guruh talabasi`;
+const c=[P('MA’LUMOTNOMA',{al:'center',b:true,size:28,after:160})];
+const head=[new D.TextRun({text:v.fio,bold:true,size:28})];
+if(photo)head.push(new D.ImageRun({data:Uint8Array.from(atob(photo.split(',')[1]),x=>x.charCodeAt(0)),transformation:{width:113,height:151},floating:{horizontalPosition:{relative:'margin',align:'right'},verticalPosition:{relative:'margin',offset:0},wrap:{type:D.TextWrappingType.SQUARE,side:'left'}}}));
+c.push(new D.Paragraph({alignment:'center',spacing:{after:480},children:head}),P(v.from+':'),P(study,{b:true,after:photo?600:160}),
+pair('Tug‘ilgan yili:',v.bdate,'Tug‘ilgan joyi:',v.bplace),gap(),pair('Millati:',v.nat,'Partiyaviyligi:',v.party),gap(),
+pair('Ma’lumoti:',v.edu,'Tamomlagan:',v.grad),gap(),
+table([5100,5105],[new D.TableRow({children:[cell('Ma’lumoti bo‘yicha mutaxassisligi:',5100,{plain:1,b:true}),cell(v.spec,5105,{plain:1})]})],true),gap(),
+pair('Ilmiy darajasi:',v.deg,'Ilmiy unvoni:',v.title),gap(),pair('Qaysi chet tillarini biladi:',v.lang,'Harbiy (maxsus) unvoni:',v.mil),
+...one('Davlat mukofotlari va premiyalari bilan taqdirlanganmi (qanaqa):',v.aw1),...one('Idoraviy mukofotlar bilan taqdirlanganmi (qanaqa):',v.aw2),
+...one('Xalq deputatlari, respublika, viloyat, shahar va tuman Kengashi deputatimi yoki boshqa saylanadigan organlarning a’zosimi (to‘liq ko‘rsatilishi lozim):',v.dep),
+P('MEHNAT FAOLIYATI',{al:'center',b:true,size:28,before:240,after:120}));
+v.work.split('\n').filter(x=>x.trim()).forEach(x=>c.push(P(x.trim(),{after:80})));
+c.push(P(`${(v.from.match(/\d{4}/)||[''])[0]} y. - h.v. - ${study}`));
+c.push(P(v.fio+'ning yaqin qarindoshlari haqida',{al:'center',b:true,br:true}),P('MA’LUMOT',{al:'center',b:true,after:160}));
+const cols=[1250,2100,1700,2700,2455],H={b:true,al:'center'};
+const rows=[new D.TableRow({tableHeader:true,children:['Qarindoshligi','Familiyasi, ismi va otasining ismi','Tug‘ilgan yili va joyi','Ish joyi va lavozimi','Turar joyi'].map((t,i)=>cell(t,cols[i],H))})];
+rels.filter(r=>(r.name||'').trim()).forEach(r=>{const dead=/vafot/i.test(r.job||'')&&!(r.home||'').trim();const a=[cell(r.kin,cols[0],H),cell(r.name,cols[1],{al:'center'}),cell(r.born||'',cols[2],{al:'center'})];
+if(dead)a.push(cell(r.job,cols[3]+cols[4],{al:'center',span:2}));else a.push(cell(r.job||'',cols[3],{al:'center'}),cell(r.home||'',cols[4],{al:'center'}));rows.push(new D.TableRow({cantSplit:true,children:a}))});
+c.push(table(cols,rows),P('Bog‘lanish uchun aloqa raqamlari:',{b:true,before:240}),P(`1. ${v.t1} (talaba)`),P(`2. ${v.t2} (otasi yoki boshqa qarindoshi)`),P(`3. ${v.t3} (onasi yoki boshqa qarindoshi)`));
+return new D.Document({styles:{default:{document:{run:{font:'Times New Roman',size:22}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:850,bottom:567,right:567,left:1134}}},children:c}]})}
+
+const dl=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(undefined);
+$('go').onclick=async()=>{const v={};G.forEach(g=>g[1].forEach(([k,,t])=>{if(t!=='file')v[k]=$(k).value.trim()}));
+const miss=['fio','bdate','bplace','fac','group','grad','t1','t2','t3'].find(k=>!v[k]);
+if(miss){$('msg').textContent='* belgili barcha maydonlarni to‘ldiring.';$(miss).focus();return}
+if(!window.docx){$('msg').textContent='Internetni tekshirib, sahifani qayta oching.';return}
+$('go').disabled=true;$('msg').textContent='Tayyorlanmoqda…';
+try{const blob=await docx.Packer.toBlob(build(v)),filename=(v.fio.replace(/[‘’'ʻ`]/g,'').replace(/[^\p{L}\p{N} ]/gu,'')||'obyektivka')+'.docx';
+const d=await dl;
+if(d)await d.save({filename,data:blob});
+else if(d===null){throw new Error('nodl')}
+else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove()}
+$('msg').textContent='Tayyor. Yuklab olingan fayllarni tekshiring.'}
+catch(e){$('msg').textContent=e.message==='nodl'?'Bu havolada yuklab olish ishlamaydi. Claude hisobi orqali kiring yoki sayt egasidan alohida manzil so‘rang.':'Fayl saqlanmadi. Qayta urinib ko‘ring.'}
+$('go').disabled=false};
+</script>
+</body>
+</html>
